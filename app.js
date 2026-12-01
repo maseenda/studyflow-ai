@@ -5,4 +5,6 @@ function render(){tasks.innerHTML='';items.forEach((x,i)=>{let li=document.creat
 function persist(){localStorage.setItem('sf_tasks',JSON.stringify(items));render()}
 document.getElementById('saveGoal').onclick=()=>{localStorage.setItem('sf_goal',goal.value);goalView.textContent=goal.value?`현재 목표: ${goal.value}`:''};
 document.getElementById('addTask').onclick=()=>{if(task.value.trim()){items.push({text:task.value.trim(),done:false});task.value='';persist()}};
-task.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTask').click()});render();
+task.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTask').click()});
+document.getElementById('generate').onclick=async()=>{const fields={subject:document.getElementById('subject').value,level:document.getElementById('level').value,target:document.getElementById('target').value,days:document.getElementById('days').value,schedule:document.getElementById('schedule').value};const status=document.getElementById('status'),out=document.getElementById('plan');status.textContent='계획을 생성하는 중...';out.textContent='';try{const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});const d=await r.json();if(!r.ok)throw new Error(d.error||'요청 실패');out.textContent=d.plan;status.textContent='완료';}catch(e){status.textContent='오류: '+e.message;}};
+render();
